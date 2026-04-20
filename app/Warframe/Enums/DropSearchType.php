@@ -12,6 +12,11 @@ Enum DropSearchType: string
     case ITEM = 'item';
     case LOCATION = 'location';
 
+    /**
+     * Get all enum values as an array.
+     *
+     * @return array Array of values.
+     */
     public static function values(): array
     {
         $values = [];
