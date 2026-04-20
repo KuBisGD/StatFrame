@@ -7,7 +7,7 @@ namespace App\Warframe\Enums;
 /**
  * An enum for determining what is searched.
  */
-Enum DropSearchType: string
+enum DropSearchType: string
 {
     case ITEM = 'item';
     case LOCATION = 'location';
