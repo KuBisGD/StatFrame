@@ -9,7 +9,7 @@ use Override;
 /**
  * Model for warframe drops.
  */
-class WarframeDrop extends Model implements DropStorageInterface
+class WarframeDropModel extends Model implements DropStorageInterface
 {
     protected $table = 'warframe-drops';
     protected $fillable = ['source', 'item', 'rarity', 'chance'];
