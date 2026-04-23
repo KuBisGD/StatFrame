@@ -24,5 +24,5 @@ interface FetchLogInterface
      * @param array $meta Meta date for the fetch.
      * @return void
      */
-    public function logNew(array $meta): void;
+    public function logNew(DateTime $date, ?array $meta = null): void;
 }

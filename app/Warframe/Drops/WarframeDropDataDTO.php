@@ -8,7 +8,6 @@ use ArrayIterator;
 use IteratorAggregate;
 use JsonSerializable;
 use Traversable;
-use Override;
 
 /**
  * A collection of warframe drops.
@@ -41,7 +40,7 @@ final class WarframeDropDataDTO implements JsonSerializable, IteratorAggregate
         return $this->drops;
     }
 
-    #[Override]
+    #[\Override]
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->drops);
