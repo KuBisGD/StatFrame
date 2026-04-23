@@ -20,7 +20,7 @@ class WarframeDropLogModel extends Model implements FetchLogInterface
     protected $table = 'warframe-drop-log';
 
     #[Override]
-    public function getLatest(): ?DateTime
+    public function getTimeOfLatest(): ?DateTime
     {
         return self::query()
             ->orderBy('release_date', 'desc')

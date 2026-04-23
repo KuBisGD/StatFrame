@@ -16,7 +16,7 @@ interface FetchLogInterface
      *
      * @return DateTime|null Date and time or null if none exists.
      */
-    public function getLatest(): ?DateTime;
+    public function getTimeOfLatest(): ?DateTime;
 
     /**
      * Logs the time of a new data fetch.
