@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Interface\DropStorageInterface;
+use App\Models\Schemas\WarframeDropSchema;
 use MongoDB\Laravel\Eloquent\Model;
 use Override;
 
@@ -11,17 +12,24 @@ use Override;
  */
 class WarframeDropModel extends Model implements DropStorageInterface
 {
+    use WarframeDropSchema;
+
     protected $table = 'warframe-drops';
-    protected $fillable = ['source', 'item', 'rarity', 'chance'];
 
     #[Override]
-    public function addDrop(string $source, string $item, string $rarity, float $chance): void
+    public function addDrop(string $source, string $item, string $rarity, string|float|int $chance): void
     {
-        static::create([
+        $drop = [
             'source' => $source,
             'item' => $item,
             'rarity' => $rarity,
             'chance' => $chance
-        ]);
+        ];
+
+        validator($drop, rules: $this->rules())->validate();
+
+        $drop['chance'] = (float) $chance; 
+
+        static::create($drop);
     }
 }
