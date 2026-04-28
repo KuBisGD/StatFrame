@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Warframe;
 
+use App\Models\Interface\DropStorageInterface;
+use App\Models\Interface\FetchLogInterface;
+use DateTime;
 use Exception;
-use PDO;
 
 /**
  * @version 2.0.0
@@ -16,24 +18,33 @@ final readonly class DropTableParser
 
     private const string RED_REGEX = '/(?<=<a href=").+(?=">)/';
 
-    public function __construct(/*private PDO $pdo*/)
+
+    public function __construct(private DropStorageInterface $dropStorage, private FetchLogInterface $fetchLog)
     {
         // $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     }
-
+    
     /**
-     * Removes old data and creates a new table
+     * Undocumented function
+     *
+     * @param boolean $output
+     * @return void
      */
     public function run(bool $output = false): void
     {
-        echo 'here';
         if (! $output) {
             ob_start();
         }
 
-        // $this->dropTables();
-        // $this->createDatabaseTables();
-        $this->parse();
+        foreach ($this->parse() as $drop) {
+            $this->dropStorage->addDrop(
+                source: $drop['source'],
+                item: $drop['item'],
+                rarity: $drop['rarity'],
+                chance: $drop['chance']
+            );
+        }
+
 
         if (! $output) {
             ob_end_clean();
@@ -43,9 +54,8 @@ final readonly class DropTableParser
     /**
      * Parse drop table but does not remove old data
      */
-    public function parse(): void
+    public function parse(): \Generator
     {
-        echo 'in parse';
         $c = curl_init();
         curl_setopt_array($c, [
             CURLOPT_URL => self::DROP_TABLE_URL,
@@ -53,7 +63,7 @@ final readonly class DropTableParser
             CURLOPT_CUSTOMREQUEST => 'GET',
         ]);
         $re = curl_exec($c);
-        var_dump($re);
+
         $matchUrl = [];
         preg_match(self::RED_REGEX, $re, $matchUrl);
 
@@ -66,22 +76,29 @@ final readonly class DropTableParser
         }
 
         echo 'Stream open to: ', $url, PHP_EOL;
-        /*
-        $stmt = $this->pdo->prepare(<<<'SQL'
-            INSERT INTO item_drop_data(
-                source,
-                item,
-                rarity,
-                chance
-            )
-            VALUES(
-                :source,
-                :item,
-                :rarity,
-                :chance
-            )
-        SQL);
-        */
+
+        while ($line = fgets($dropPageStream)) {
+            if (str_contains($line, '<p><b>Last Update:</b>')) {
+                break;
+            }
+        }
+
+        $dateString = fgets($dropPageStream);
+
+        $dropVersion = DateTime::createFromFormat('d F, Y', trim($dateString));
+        $dropVersion->setTime(0, 0, 0, 0);
+        $shouldRun = $this->shouldParse($dropVersion);
+
+        var_dump($shouldRun);
+
+        if ($shouldRun) {
+            $this->fetchLog->logNew($dropVersion);
+            $this->dropStorage->dropAll();
+        } else {
+            echo 'Data is already up to date.', PHP_EOL;
+            return;
+        }
+
         $sectionName = null;
         $index = 1;
         while ($line = fgets($dropPageStream)) {
@@ -146,12 +163,12 @@ final readonly class DropTableParser
                         }
 
                         for ($i = 0; $i < $rewardMatchSize; $i++) {
-                            /*$stmt->execute(*/var_dump([
+                            yield [
                                 'source' => $thisLocationRotation ?? '$error',
                                 'item' => $rewardMatch[0][$i] ?? '$error',
                                 'rarity' => $chanceStringsMatch[0][$i] ?? '$error',
                                 'chance' => (float) $chanceFloatsMatch[0][$i] ?? 0.00710,
-                            ]);//);
+                            ];
                             echo 'Added: d_index(', $index, ')', PHP_EOL;
                             $index++;
                         }
@@ -178,12 +195,12 @@ final readonly class DropTableParser
                 $location = array_shift($locationRotationMatch[$firstMatch]);
 
                 for ($i = 0; $i < $rewardMatchSize; $i++) {
-                    /*$stmt->execute*/var_dump([
+                    yield [
                         'source' => $location ?? '$error',
                         'item' => $rewardMatch[0][$i] ?? '$error',
                         'rarity' => $chanceStringsMatch[0][$i] ?? '$error',
                         'chance' => (float) $chanceFloatsMatch[0][$i] ?? 0.00710,
-                    ]);
+                    ];
                     echo 'Added: d_index(', $index, ')', PHP_EOL;
                     $index++;
                 }
@@ -224,12 +241,12 @@ final readonly class DropTableParser
 
                         $counter = count($items);
                         for ($i = 0; $i < $counter; $i++) {
-                            /*$stmt->execute*/var_dump([
+                            yield [
                                 'source' => $location ?? '$error',
                                 'item' => $items[$i] ?? '$error',
                                 'rarity' => $rarities[$i] ?? '$error',
                                 'chance' => (float) $chance[$i] ?? 0.00710,
-                            ]);
+                            ];
                             echo 'Added: d_index(', $index, ')', PHP_EOL;
                             $index++;
                         }
@@ -255,12 +272,12 @@ final readonly class DropTableParser
 
                             $counter = count($items);
                             for ($i = 0; $i < $counter; $i++) {
-                                /*$stmt->execute*/var_dump([
+                                yield [
                                     'source' => $thisLocationRotation ?? '$error',
                                     'item' => $items[$i] ?? '$error',
                                     'rarity' => $rarities[$i] ?? '$error',
                                     'chance' => (float) $chance[$i] ?? 0.00710,
-                                ]);
+                                ];
                                 echo 'Added: d_index(', $index, ')', PHP_EOL;
                                 $index++;
                             }
@@ -286,12 +303,12 @@ final readonly class DropTableParser
 
                 $counter = count($itemsMatch[0]);
                 for ($i = 0; $i < $counter; $i++) {
-                    /*$stmt->execute*/var_dump([
+                    yield [
                         'source' => $avatar.', '.$dropChance ?? '$error',
                         'item' => $itemsMatch[0][$i] ?? '$error',
                         'rarity' => $itemsMatch[1][$i] ?? '$error',
                         'chance' => $itemsMatch[2][$i] ?? 0.00710,
-                    ]);
+                    ];
                     echo 'Added: d_index(', $index, ')', PHP_EOL;
                     $index++;
                 }
@@ -302,32 +319,41 @@ final readonly class DropTableParser
         }
     }
 
+    private function shouldParse(DateTime $dateTime): bool
+    {
+        $lates = $this->fetchLog->getTimeOfLatest();
+        if ($lates instanceof DateTime) {
+            // Check if version is the same
+            if ((int) $dateTime->format('U') === (int) $lates->format('U')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function createDatabaseTables(): void
     {
         // removed                 chance_string varchar(8),
-        $this->pdo->query(<<<'SQL'
-            CREATE TABLE IF NOT EXISTS item_drop_data(
-                d_index int PRIMARY KEY AUTO_INCREMENT, 
-                source varchar(128), 
-                item varchar(64), 
-                rarity varchar(16),
-                chance float
-            )
-        SQL);
+        // $this->pdo->query(<<<'SQL'
+        //     CREATE TABLE IF NOT EXISTS item_drop_data(
+        //         d_index int PRIMARY KEY AUTO_INCREMENT, 
+        //         source varchar(128), 
+        //         item varchar(64), 
+        //         rarity varchar(16),
+        //         chance float
+        //     )
+        // SQL);
 
-        echo 'New tables created!', PHP_EOL;
+        // echo 'New tables created!', PHP_EOL;
     }
 
     private function dropTables(): void
     {
-        $this->pdo->query(<<<'SQL'
-            DROP TABLE IF EXISTS item_drop_data
-        SQL);
+        // $this->pdo->query(<<<'SQL'
+        //     DROP TABLE IF EXISTS item_drop_data
+        // SQL);
 
-        echo 'Old tables removed!', PHP_EOL;
+        // echo 'Old tables removed!', PHP_EOL;
     }
 }
-
-$a = new DropTableParser;
-
-$a->run(true);
