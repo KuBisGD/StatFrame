@@ -10,15 +10,28 @@ use DateTime;
 use Exception;
 
 /**
+ * Parser object for Warframe drop tables. 
+ *
  * @version 3.0.0
  */
 final readonly class DropTableParser
 {
+    /**
+     * Url to main drop table page.
+     */
     private const string DROP_TABLE_URL = 'https://www.warframe.com/droptables';
 
+    /**
+     * Regex for finding url to current drop table page.
+     */
     private const string RED_REGEX = '/(?<=<a href=").+(?=">)/';
 
-
+    /**
+     * Creates a new drop table parser.
+     *
+     * @param DropStorageInterface $dropStorage Object for storing the drop table.
+     * @param FetchLogInterface $fetchLog Object for logging version of drop table.
+     */
     public function __construct(private DropStorageInterface $dropStorage, private FetchLogInterface $fetchLog) {}
     
     /**
