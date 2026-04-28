@@ -32,4 +32,10 @@ class WarframeDropModel extends Model implements DropStorageInterface
 
         static::create($drop);
     }
+
+    #[Override]
+    public function dropAll(): void
+    {
+        static::query()->delete();
+    }
 }
