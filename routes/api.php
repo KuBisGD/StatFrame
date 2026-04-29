@@ -3,8 +3,14 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DropApiController;
+use App\Http\Middleware\NormalizeRequest;
+use App\Http\Middleware\ValidateBody;
+use App\Http\Middleware\ValidateRouteString;
 
 Route::prefix('v1')->group(function () {
-    Route::get('/warframe/drops', [DropApiController::class, 'getDataWithBody']);
-    Route::get('/warframe/drops/{itemName}', [DropApiController::class, 'getDataUrl']);
+    Route::get('/warframe/drops', [DropApiController::class, 'serveData'])
+        ->middleware([ValidateBody::class, NormalizeRequest::class]);
+
+    Route::get('/warframe/drops/{itemName}', [DropApiController::class, 'serveData'])
+        ->middleware([ValidateRouteString::class, NormalizeRequest::class]);
 });
