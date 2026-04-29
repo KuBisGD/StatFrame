@@ -17,12 +17,6 @@ class DropApiController extends Controller
      */
     public function getDataWithBody(Request $req): JsonResponse
     {
-        $req->headers->set('Accept', 'application/json');
-        $req->validate([
-            'type' => ['required', Rule::in(DropSearchType::values())],
-            'name' => ['required', 'min:3']
-        ]);
-   
         $data = ['query' => $req->name];
 
         return response()->json($data);
