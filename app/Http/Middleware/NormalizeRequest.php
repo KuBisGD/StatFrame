@@ -17,11 +17,11 @@ class NormalizeRequest
     public function handle(Request $request, Closure $next): Response
     {
         $request->type ??= DropSearchType::ITEM->value;
-        $request->typeEnum = DropSearchType::tryFrom($request->type);
+        $request->typeEnum ??= DropSearchType::tryFrom($request->type);
 
         $itemName = $request->route('itemName');
         if (is_string($itemName)) {
-            $request->name = $itemName;
+            $request->name ??= $itemName;
         }
 
         return $next($request);
