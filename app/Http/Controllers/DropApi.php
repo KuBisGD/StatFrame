@@ -28,3 +28,6 @@ class DropApi extends Controller
         ];
     }
 }
+
+
+// Används inte, se DropApiController.php istället.
