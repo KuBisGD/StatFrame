@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 trait WarframeDropSchema
 {
-    protected $fillable = ['source', 'item', 'rarity', 'chance'];
+    protected $fillable = ['source', 'item', 'rarity', 'chance', 'item_ngrams'];
 
     public function newCollection(array $models = [])
     {
