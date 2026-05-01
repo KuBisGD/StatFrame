@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace App\Domain\Search\Algorithm;
+
 use App\Domain\Search\Interface\SearchAlgorithmInterface;
 use App\Domain\Search\SearchResult;
 use App\Models\WarframeDropModel;
@@ -11,7 +13,7 @@ use App\Models\WarframeDropModel;
  */
 class SourceRegexSearch implements SearchAlgorithmInterface
 {
-    #[Override]
+    #[\Override]
     public function search(string $query): SearchResult
     {
         $result = WarframeDropModel::select('source', 'item', 'rarity', 'chance')
