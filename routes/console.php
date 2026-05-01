@@ -17,7 +17,7 @@ Artisan::command('drop:fetch', function () {
     $this->comment('drop:fetch is done!');
 });
 
-Artisan::command('index', fn () => DB::connection('mongodb')
+Artisan::command('drop:index', fn () => DB::connection('mongodb')
     ->getMongoDB()
     ->selectCollection('warframe-drops')
     ->createIndex(['item_ngrams' => 1])
