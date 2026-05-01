@@ -10,7 +10,7 @@ namespace App\Warframe\Enums;
 enum DropSearchType: string
 {
     case ITEM = 'item';
-    case LOCATION = 'location';
+    case SOURCE = 'source';
 
     /**
      * Get all enum values as an array.
