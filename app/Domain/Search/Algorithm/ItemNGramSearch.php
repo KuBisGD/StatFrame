@@ -34,6 +34,10 @@ class ItemNGramSearch implements SearchAlgorithmInterface
             return $nonMatchPercent <= $maxNonMatchPercent;
         });
 
-        return new SearchResult($results, self::class);
+        return new SearchResult(
+            result: $results,
+            searchQuery: $query,
+            algorithm: self::class
+        );
     }
 }

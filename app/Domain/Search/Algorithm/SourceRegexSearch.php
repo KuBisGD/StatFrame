@@ -6,6 +6,9 @@ use App\Domain\Search\Interface\SearchAlgorithmInterface;
 use App\Domain\Search\SearchResult;
 use App\Models\WarframeDropModel;
 
+/**
+ * Search for source via a regex match.
+ */
 class SourceRegexSearch implements SearchAlgorithmInterface
 {
     #[Override]
@@ -16,6 +19,10 @@ class SourceRegexSearch implements SearchAlgorithmInterface
             ->project(['_id' => 0])
             ->get();
 
-        return new SearchResult($result, self::class);
+        return new SearchResult(
+            result: $result,
+            searchQuery: $query,
+            algorithm: self::class
+        );
     }
 }
