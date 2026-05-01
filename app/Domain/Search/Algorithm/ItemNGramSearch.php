@@ -11,7 +11,7 @@ use App\Domain\Search\SearchResult;
 /**
  * Class for searching item with by n-grams.
  */
-class ItemNGramSearch implements SearchAlgorithmInterface
+final class ItemNGramSearch implements SearchAlgorithmInterface
 {
     #[\Override]
     public function search(string $query): SearchResult

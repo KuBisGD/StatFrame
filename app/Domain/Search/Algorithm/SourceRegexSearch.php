@@ -11,7 +11,7 @@ use App\Models\WarframeDropModel;
 /**
  * Search for source via a regex match.
  */
-class SourceRegexSearch implements SearchAlgorithmInterface
+final class SourceRegexSearch implements SearchAlgorithmInterface
 {
     #[\Override]
     public function search(string $query): SearchResult
