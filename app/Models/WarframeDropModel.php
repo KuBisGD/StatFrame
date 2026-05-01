@@ -36,6 +36,11 @@ class WarframeDropModel extends Model implements DropStorageInterface
     #[Override]
     public function dropAll(): void
     {
-        static::query()->delete();
+        \DB::connection('mongodb')->getMongoDB()->dropCollection($this->table);
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(fn ($model) => $model->item_ngrams = trim($model->item) |> \App\Support\NGram::make(...));
     }
 }

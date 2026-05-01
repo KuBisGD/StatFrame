@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\WarframeDropModel;
 use App\Warframe\Enums\DropSearchType;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\Domain\Search\Interface\SearchAlgorithmInterface;
+use App\Domain\Search\Algorithm\ItemNGramSearch;
+use App\Domain\Search\Algorithm\SourceRegexSearch;
 
 class DropApiController extends Controller
 {
@@ -19,39 +19,28 @@ class DropApiController extends Controller
      */
     public function serveData(Request $request): JsonResponse
     {
-        $data = match ($request->typeEnum) {
-            DropSearchType::ITEM => $this->getByItem($request->name),
-            DropSearchType::LOCATION => $this->getByLocation($request->name),
-            default => ['message' => 'INTERNAL_INVALID_TYPE']
+        $algorithm = $this->getSearchAlgorithm($request->typeEnum);
+
+        $searchResult = $algorithm->search($request->name);
+
+        if ($searchResult->algorithm !== $algorithm::class) {
+            return response()->json(['message' => 'Search algorithm mismatch'], status: 500);
+        }
+
+        return response()->json($searchResult);
+    }
+
+    /**
+     * Gets the algorithm for a search.
+     *
+     * @param DropSearchType $searchType Enum for the search type.
+     * @return SearchAlgorithmInterface The search algorithm.
+     */
+    public function getSearchAlgorithm(DropSearchType $searchType): SearchAlgorithmInterface
+    {
+        return match ($searchType) {
+            DropSearchType::ITEM => new ItemNGramSearch,
+            DropSearchType::SOURCE => new SourceRegexSearch,
         };
-        return response()->json($data);
-    }
-
-    /**
-     * Gets drops by an item query.
-     *
-     * @param string $query Part of or full item name.
-     * @return mixed
-     */
-    private function getByItem(string $query): Collection
-    {
-        return WarframeDropModel::select('source', 'item', 'rarity', 'chance')
-            ->where('item', 'regex', new \MongoDB\BSON\Regex($query, 'i'))
-            ->project(['_id' => 0])
-            ->get();
-    }
-
-    /**
-     * Gets drops by a location query.
-     *
-     * @param string $query Part of or full location name.
-     * @return mixed
-     */
-    private function getByLocation(string $query): Collection
-    {
-        return WarframeDropModel::select('source', 'item', 'rarity', 'chance')
-            ->where('source', 'regex', new \MongoDB\BSON\Regex($query, 'i'))
-            ->project(['_id' => 0])
-            ->get();
     }
 }
