@@ -18,7 +18,7 @@ class ItemDynamicSearch implements SearchAlgorithmInterface
     {
         $len = strlen($query);
 
-        if ($len <= 3 || $len > 10) {
+        if ($len < 4 || $len > 12) {
             return new ItemRegexSearch()->search($query);
         }
 
