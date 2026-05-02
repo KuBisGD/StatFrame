@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Search\Algorithm\ItemDynamicSearch;
 use App\Warframe\Enums\DropSearchType;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Domain\Search\Interface\SearchAlgorithmInterface;
-use App\Domain\Search\Algorithm\ItemNGramSearch;
 use App\Domain\Search\Algorithm\SourceRegexSearch;
 
 class DropApiController extends Controller
@@ -23,10 +23,6 @@ class DropApiController extends Controller
 
         $searchResult = $algorithm->search($request->name);
 
-        if ($searchResult->algorithm !== $algorithm::class) {
-            return response()->json(['message' => 'Search algorithm mismatch'], status: 500);
-        }
-
         return response()->json($searchResult);
     }
 
@@ -39,7 +35,7 @@ class DropApiController extends Controller
     public function getSearchAlgorithm(DropSearchType $searchType): SearchAlgorithmInterface
     {
         return match ($searchType) {
-            DropSearchType::ITEM => new ItemNGramSearch,
+            DropSearchType::ITEM => new ItemDynamicSearch,
             DropSearchType::SOURCE => new SourceRegexSearch,
         };
     }

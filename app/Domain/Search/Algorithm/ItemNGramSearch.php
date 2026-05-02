@@ -10,13 +10,15 @@ use App\Domain\Search\SearchResult;
 
 /**
  * Class for searching item with by n-grams.
+ * 
+ * Do not use this class by itself if the n-gram length is more than 3.
  */
 final class ItemNGramSearch implements SearchAlgorithmInterface
 {
     #[\Override]
     public function search(string $query): SearchResult
     {
-        $grams = \App\Support\NGram::make($query);
+        $grams = \App\Support\NGram::make($query, 4);
  
         $candidates = WarframeDropModel::select('source', 'item', 'rarity', 'chance', 'item_ngrams')
             ->whereIn('item_ngrams', $grams)

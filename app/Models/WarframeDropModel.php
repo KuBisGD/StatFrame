@@ -41,6 +41,6 @@ class WarframeDropModel extends Model implements DropStorageInterface
 
     protected static function booted(): void
     {
-        static::saving(fn ($model) => $model->item_ngrams = trim($model->item) |> \App\Support\NGram::make(...));
+        static::saving(fn ($model) => $model->item_ngrams = \App\Support\NGram::make(trim($model->item), 4));
     }
 }
