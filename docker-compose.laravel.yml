@@ -1,0 +1,16 @@
+services:
+  stat-frame:
+    build: .
+    expose:
+      - "9000"
+    volumes:
+      - ./:/var/www/html
+    env_file:
+      - ./.env
+    networks:
+      - edge
+    restart: unless-stopped
+
+networks:
+  edge:
+    external: true
