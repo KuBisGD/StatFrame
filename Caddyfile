@@ -1,0 +1,6 @@
+:80
+
+root * /var/www/public
+encode gzip zstd
+php_fastcgi php:9000
+file_server

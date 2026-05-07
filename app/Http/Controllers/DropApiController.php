@@ -39,4 +39,9 @@ class DropApiController extends Controller
             DropSearchType::SOURCE => new SourceRegexSearch,
         };
     }
+
+    public function temp()
+    {
+        return ['code' => 404];
+    }
 }

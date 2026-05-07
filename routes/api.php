@@ -13,4 +13,6 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/warframe/drops/{itemName}', [DropApiController::class, 'serveData'])
         ->middleware([ValidateRouteString::class, NormalizeRequest::class]);
+
+    Route::get('/warframe/temp', [DropApiController::class, 'temp']);
 });
