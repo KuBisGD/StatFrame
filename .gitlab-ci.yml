@@ -20,6 +20,10 @@ before_script:
   - test -d vendor || curl -sS https://getcomposer.org/installer | php
   - test -d vendor || php composer.phar install --no-interaction --prefer-dist
 
+  # Create env + generate key
+  - cp .env.example .env
+  - php artisan key:generate --force
+
 test:
   script:
     - vendor/bin/phpunit --bootstrap vendor/autoload.php --colors=never --log-junit phpunit-report.xml tests
