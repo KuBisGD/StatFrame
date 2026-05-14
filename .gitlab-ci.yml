@@ -5,15 +5,30 @@ cache:
     - vendor/
 
 before_script:
+  # Install only what your Dockerfile installs
   - test -d vendor || apt-get update -yqq
-  - test -d vendor || apt-get install -yqq curl git libpq-dev libcurl4-gnutls-dev libicu-dev libvpx-dev libjpeg-dev libpng-dev libxpm-dev zlib1g-dev libfreetype6-dev libxml2-dev libexpat1-dev libbz2-dev libgmp3-dev libldap2-dev unixodbc-dev libsqlite3-dev libaspell-dev libsnmp-dev libpcre3-dev libtidy-dev libonig-dev libzip-dev
-  - test -d vendor || docker-php-ext-install mbstring pdo_pgsql curl intl gd xml zip bz2
+  - test -d vendor || apt-get install -yqq \
+      git \
+      unzip \
+      libzip-dev \
+      libicu-dev \
+      libonig-dev \
+      libssl-dev
+
+  # Install the same PHP extensions as your Dockerfile
+  - test -d vendor || docker-php-ext-install intl zip bcmath
+
+  # Install MongoDB extension like in your Dockerfile
+  - test -d vendor || pecl install mongodb
+  - test -d vendor || docker-php-ext-enable mongodb
+
+  # Install Composer + dependencies
   - test -d vendor || curl -sS https://getcomposer.org/installer | php
-  - test -d vendor || php composer.phar install
+  - test -d vendor || php composer.phar install --no-interaction --prefer-dist
 
 test:
   script:
-   - vendor/bin/phpunit --bootstrap vendor/autoload.php --colors=never --log-junit phpunit-report.xml tests
+    - vendor/bin/phpunit --bootstrap vendor/autoload.php --colors=never --log-junit phpunit-report.xml tests
   allow_failure: true
   artifacts:
     when: always
