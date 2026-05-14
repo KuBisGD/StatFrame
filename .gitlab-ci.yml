@@ -5,24 +5,18 @@ cache:
     - vendor/
 
 before_script:
-  # Install only what your Dockerfile installs
   - test -d vendor || apt-get update -yqq
-  - test -d vendor || apt-get install -yqq \
+  - |
+    test -d vendor || apt-get install -yqq \
       git \
       unzip \
       libzip-dev \
       libicu-dev \
       libonig-dev \
       libssl-dev
-
-  # Install the same PHP extensions as your Dockerfile
   - test -d vendor || docker-php-ext-install intl zip bcmath
-
-  # Install MongoDB extension like in your Dockerfile
   - test -d vendor || pecl install mongodb
   - test -d vendor || docker-php-ext-enable mongodb
-
-  # Install Composer + dependencies
   - test -d vendor || curl -sS https://getcomposer.org/installer | php
   - test -d vendor || php composer.phar install --no-interaction --prefer-dist
 
