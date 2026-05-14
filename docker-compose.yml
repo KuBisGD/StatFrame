@@ -1,0 +1,53 @@
+services:
+  php:
+    build: .
+    container_name: laravel_php
+    restart: unless-stopped
+    env_file:
+      -  ./docker.env
+    volumes:
+      - laravel-storage:/var/www/storage
+      - laravel-cache:/var/www/bootstrap/cache
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_CONNECTION=mongodb
+      - MONGO_DB_HOST=mongo
+    expose:
+      - "9000"
+    networks:
+      - appnet
+
+  caddy:
+    image: caddy:latest
+    container_name: laravel_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./public:/var/www/public:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - php
+    networks:
+      - appnet
+
+  mongo:
+    image: mongo:6
+    container_name: laravel_mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=laravel
+    networks:
+      - appnet
+
+volumes:
+  mongo-data:
+  laravel-storage:
+  laravel-cache:
+
+networks:
+  appnet:
+    driver: bridge
