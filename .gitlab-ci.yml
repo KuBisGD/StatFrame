@@ -1,0 +1,21 @@
+image: php:8.5-cli
+
+cache:
+  paths:
+    - vendor/
+
+before_script:
+  - test -d vendor || apt-get update -yqq
+  - test -d vendor || apt-get install -yqq curl git libpq-dev libcurl4-gnutls-dev libicu-dev libvpx-dev libjpeg-dev libpng-dev libxpm-dev zlib1g-dev libfreetype6-dev libxml2-dev libexpat1-dev libbz2-dev libgmp3-dev libldap2-dev unixodbc-dev libsqlite3-dev libaspell-dev libsnmp-dev libpcre3-dev libtidy-dev libonig-dev libzip-dev
+  - test -d vendor || docker-php-ext-install mbstring pdo_pgsql curl intl gd xml zip bz2
+  - test -d vendor || curl -sS https://getcomposer.org/installer | php
+  - test -d vendor || php composer.phar install
+
+test:
+  script:
+   - vendor/bin/phpunit --bootstrap vendor/autoload.php --colors=never --log-junit phpunit-report.xml tests
+  allow_failure: true
+  artifacts:
+    when: always
+    reports:
+      junit: phpunit-report.xml
