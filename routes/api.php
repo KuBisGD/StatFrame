@@ -8,7 +8,9 @@ use App\Http\Middleware\NormalizeRequest;
 use App\Http\Middleware\ValidateBody;
 use App\Http\Middleware\ValidateRouteString;
 
-Route::get('/', [DefaultApiController::class, 'apiDocumentation']);
+Route::redirect('/', '/api/docs');
+
+Route::get('/docs', [DefaultApiController::class, 'apiDocumentation']);
 
 Route::prefix('v1')->group(function () {
     Route::get('/warframe/drops', [DropApiController::class, 'serveData'])
@@ -19,3 +21,7 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/warframe/temp', [DropApiController::class, 'temp']);
 });
+
+Route::fallback(fn () => response()->json([
+    'message' => 'Route not found, valid endpoints can be found under /api/docs'
+], status: 404));
