@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Search;
 
+use Countable;
 use Illuminate\Database\Eloquent\Collection;
 use JsonSerializable;
 use Override;
 
-readonly class SearchResult implements JsonSerializable
+readonly class SearchResult implements JsonSerializable, Countable
 {
     /**
      * The result from a search.
@@ -33,5 +34,11 @@ readonly class SearchResult implements JsonSerializable
     public function jsonSerialize(): Collection
     {
         return $this->result;
+    }
+
+    #[Override]
+    public function count(): int
+    {
+        return count($this->result);
     }
 }
