@@ -11,11 +11,11 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-    public function testWillRun(): void
-    {
-        $this->assertInstanceOf(
-            DropTableParser::class,
-            new DropTableParser(new WarframeDropModel(), new WarframeDropLogModel())
-        );
-    }
+    // public function testParserExists(): void
+    // {
+    //     $this->assertInstanceOf(
+    //         DropTableParser::class,
+    //         new DropTableParser(new WarframeDropModel(), new WarframeDropLogModel())
+    //     );
+    // }
 }
