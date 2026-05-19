@@ -8,5 +8,7 @@ use Illuminate\Support\Facades\Route;
 //     return view('welcome');
 // });
 
+Route::redirect('/', '/api');
+
 // Route::get('/drops', [DropApi::class, 'index']);
-Route::get('/', [DropApiController::class, 'temp']);
+// Route::get('/', [DropApiController::class, 'temp']);
