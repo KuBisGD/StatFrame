@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libicu-dev \
     libonig-dev \
     libssl-dev \
+    libzstd-dev \
     && docker-php-ext-install intl zip bcmath \
     && pecl install mongodb \
     && docker-php-ext-enable mongodb \
