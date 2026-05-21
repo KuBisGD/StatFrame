@@ -13,7 +13,8 @@ before_script:
       libzip-dev \
       libicu-dev \
       libonig-dev \
-      libssl-dev
+      libssl-dev \
+      libzstd-dev
   - test -d vendor || docker-php-ext-install intl zip bcmath
   - test -d vendor || pecl install mongodb
   - test -d vendor || docker-php-ext-enable mongodb
