@@ -16,7 +16,7 @@ before_script:
       libssl-dev \
       libzstd-dev
   - test -d vendor || docker-php-ext-install intl zip bcmath
-  - test -d vendor || pecl install mongodb
+  - test -d vendor || pecl install mongodb-2.3.2
   - test -d vendor || docker-php-ext-enable mongodb
   - test -d vendor || curl -sS https://getcomposer.org/installer | php
   - test -d vendor || php composer.phar install --no-interaction --prefer-dist

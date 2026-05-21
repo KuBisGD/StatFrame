@@ -11,7 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libssl-dev \
     libzstd-dev \
     && docker-php-ext-install intl zip bcmath \
-    && pecl install mongodb \
+    # && pecl install mongodb \
+    && pecl install mongodb-2.3.2 \
     && docker-php-ext-enable mongodb \
     && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/*
 
