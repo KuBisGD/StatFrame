@@ -4,9 +4,6 @@ namespace Tests\Unit;
 
 use App\Domain\Search\SearchResult;
 use PHPUnit\Framework\TestCase;
-use App\Warframe\DropTableParser;
-use App\Models\WarframeDropModel;
-use App\Models\WarframeDropLogModel;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Collection;
 use Override;
