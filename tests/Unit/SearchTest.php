@@ -33,7 +33,7 @@ class SearchTest extends TestCase
     public function testSearchResultInterfaces(): void
     {
         $this->assertEquals($this->size, count($this->searchResult), 'Test Countable');
-        $this->assertEquals(json_encode($this->collection->toArray()), json_encode($this->collection), 'Test JsonSerializable');
+        $this->assertEquals(json_encode($this->collection->toArray()), json_encode($this->searchResult), 'Test JsonSerializable');
     }
 
     public function testSearchResultProperties(): void
