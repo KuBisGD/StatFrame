@@ -1,6 +1,14 @@
-:80
+{
+    acme_ca https://ca.camp.lnu.se:9000/acme/acme/directory
+    acme_ca_root /etc/caddy/campus-ca.crt
+}
 
-root * /var/www/public
-encode gzip zstd
-php_fastcgi php:9000
-file_server
+localhost {
+
+    root * /var/www/public
+    encode gzip zstd
+
+    php_fastcgi php:9000
+
+    file_server
+}

@@ -24,9 +24,13 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
+      - "443:443"
     volumes:
       - ./public:/var/www/public:ro
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/data
+      - ./certs/LNU_FTK_Campus_Root_CA_2025.crt:/etc/caddy/campus-ca.crt:ro
     depends_on:
       - php
     networks:
@@ -47,6 +51,8 @@ volumes:
   mongo-data:
   laravel-storage:
   laravel-cache:
+  caddy_data:
+  caddy_config:
 
 networks:
   appnet:
